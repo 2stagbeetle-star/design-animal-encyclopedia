@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    font-family:
+      "Yu Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui,
+      sans-serif;
+    color: #1f1b16;
+    background: #f1eee4;
+  }
+
+  body {
+    margin: 0;
+    background:
+      linear-gradient(90deg, rgba(47, 95, 70, 0.05) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(47, 95, 70, 0.05) 1px, transparent 1px),
+      radial-gradient(circle at top left, rgba(151, 175, 132, 0.22), transparent 32rem),
+      linear-gradient(180deg, #f5f2e8 0%, #ebe7dc 100%);
+    background-size: 28px 28px, 28px 28px, auto, auto;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  img {
+    display: block;
+  }
+}
