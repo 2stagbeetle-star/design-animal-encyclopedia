@@ -1,32 +1,30 @@
 import {
-  ArrowUpRight,
   BookOpen,
   Bug,
   Circle,
+  Dna,
   Feather,
   Fish,
   Globe2,
   Leaf,
   Microscope,
-  MapPinned,
   PawPrint,
   Ruler,
   Search,
   ShieldAlert,
+  Sparkles,
   Sprout,
   Utensils,
   Waves,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   generatedAt,
   groupOrder,
   organisms,
   redListDescriptions,
-  sourceName,
   sourcePolicy,
-  sourceUrl,
   statusOrder,
 } from "./data/organisms.js";
 
@@ -36,91 +34,78 @@ const APP_NAME = "デザイン動物図鑑";
 const groupMeta = {
   哺乳類: {
     icon: PawPrint,
-    label: "哺乳類",
     tone: "bg-[#233f33] text-white",
     wash: "bg-[#e2ead8] text-[#233f33]",
     line: "border-[#8da483]",
   },
   鳥類: {
     icon: Feather,
-    label: "鳥類",
     tone: "bg-[#244f66] text-white",
     wash: "bg-[#dce9ef] text-[#244f66]",
     line: "border-[#8aa8b6]",
   },
   爬虫類: {
     icon: Leaf,
-    label: "爬虫類",
     tone: "bg-[#49652f] text-white",
     wash: "bg-[#e3ecd2] text-[#344b23]",
     line: "border-[#a6b986]",
   },
   両生類: {
     icon: Waves,
-    label: "両生類",
     tone: "bg-[#23625f] text-white",
     wash: "bg-[#d9ebe8] text-[#1f514e]",
     line: "border-[#87aca8]",
   },
   魚類: {
     icon: Fish,
-    label: "魚類",
     tone: "bg-[#245d7a] text-white",
     wash: "bg-[#dceaf0] text-[#20475e]",
     line: "border-[#8aafbf]",
   },
   昆虫類: {
     icon: Bug,
-    label: "昆虫類",
     tone: "bg-[#6b5528] text-white",
     wash: "bg-[#efe4c6] text-[#51401d]",
     line: "border-[#b9a46e]",
   },
   無脊椎動物: {
     icon: Circle,
-    label: "無脊椎動物",
     tone: "bg-[#5b5365] text-white",
     wash: "bg-[#e5e1ea] text-[#443d4d]",
     line: "border-[#a39aac]",
   },
   植物: {
     icon: Sprout,
-    label: "植物",
     tone: "bg-[#2f5f46] text-white",
     wash: "bg-[#e3ead6] text-[#234734]",
     line: "border-[#8cae86]",
   },
   菌類: {
     icon: Circle,
-    label: "菌類",
     tone: "bg-[#6a4e38] text-white",
     wash: "bg-[#eadfce] text-[#503a29]",
     line: "border-[#b59b78]",
   },
   原生生物: {
     icon: Microscope,
-    label: "原生生物",
     tone: "bg-[#4e5b76] text-white",
     wash: "bg-[#e0e5ee] text-[#384358]",
     line: "border-[#9ca8be]",
   },
   細菌: {
     icon: Microscope,
-    label: "細菌",
     tone: "bg-[#6a3f5f] text-white",
     wash: "bg-[#eadde7] text-[#513049]",
     line: "border-[#b88dac]",
   },
   古細菌: {
     icon: Microscope,
-    label: "古細菌",
     tone: "bg-[#5f4930] text-white",
     wash: "bg-[#eadfce] text-[#473624]",
     line: "border-[#b69c78]",
   },
   その他: {
     icon: Circle,
-    label: "その他",
     tone: "bg-stone-700 text-white",
     wash: "bg-stone-100 text-stone-800",
     line: "border-stone-300",
@@ -140,6 +125,16 @@ const statusStyles = {
   NE: "border-stone-300 bg-stone-50 text-stone-700",
 };
 
+const kingdomLabels = {
+  Animalia: "動物界",
+  Plantae: "植物界",
+  Fungi: "菌界",
+  Bacteria: "細菌",
+  Archaea: "古細菌",
+  Chromista: "クロミスタ",
+  Protista: "原生生物",
+};
+
 function normalize(value) {
   return String(value || "").toLowerCase();
 }
@@ -148,31 +143,37 @@ function unique(values) {
   return [...new Set(values.filter(Boolean))];
 }
 
-function areaLabel(name) {
-  return name.replace(/^上野動物園・/, "");
+function kingdomLabel(value) {
+  return kingdomLabels[value] || value || "未分類";
+}
+
+function fallbackText(value) {
+  return value || "一次資料で確認中";
 }
 
 function matchesSearch(organism, query) {
   if (!query) return true;
 
+  const ecology = organism.ecology || {};
   const searchable = [
     organism.japaneseName,
     organism.englishName,
     organism.scientificName,
     organism.group,
     organism.kingdom,
+    kingdomLabel(organism.kingdom),
     organism.classification,
     organism.distribution,
     organism.habitat,
     organism.food,
     organism.size,
-    organism.ecology?.habitat,
-    organism.ecology?.distribution,
-    organism.ecology?.food,
-    organism.ecology?.behavior,
-    organism.ecology?.lifeHistory,
-    organism.ecology?.size,
-    organism.ecology?.conservation,
+    ecology.habitat,
+    ecology.distribution,
+    ecology.food,
+    ecology.behavior,
+    ecology.lifeHistory,
+    ecology.size,
+    ecology.conservation,
     organism.redList?.code,
     organism.redList?.label,
     organism.redList?.text,
@@ -183,7 +184,6 @@ function matchesSearch(organism, query) {
       source.type,
       ...(source.usedFor || []),
     ]),
-    ...organism.exhibitArea.map((area) => area.name),
   ]
     .join(" ")
     .toLowerCase();
@@ -206,7 +206,7 @@ function Field({ icon: Icon, label, children, wide = false }) {
         {label}
       </div>
       <div className="whitespace-pre-line break-words text-sm leading-6 text-stone-800">
-        {children || "未掲載"}
+        {fallbackText(children)}
       </div>
     </div>
   );
@@ -223,7 +223,7 @@ function StatusBadge({ redList }) {
     >
       <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
       {code}
-      <span className="font-bold">{redList?.label || "未掲載"}</span>
+      <span className="font-bold">{redList?.label || "未評価"}</span>
     </span>
   );
 }
@@ -233,52 +233,66 @@ function GroupMark({ group }) {
   const Icon = meta.icon;
 
   return (
-    <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-lg ${meta.tone}`}>
-      <Icon className="h-8 w-8" aria-hidden="true" />
-    </div>
+    <span className={`inline-grid h-10 w-10 place-items-center rounded-md ${meta.tone}`}>
+      <Icon className="h-5 w-5" aria-hidden="true" />
+    </span>
   );
 }
 
-function SourceBadge() {
+function SourceChips({ organism }) {
+  const sources = organism.primarySources || [];
+  if (sources.length === 0) {
+    return <span className="text-xs font-bold text-stone-500">出典確認中</span>;
+  }
+
   return (
-    <a
-      href={sourceUrl}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex items-center gap-2 rounded-full border border-[#99b690] bg-white px-3 py-1.5 text-xs font-black text-[#2f5f46] transition hover:bg-[#eef4e7]"
-    >
-      一次資料: {sourceName}
-      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-    </a>
+    <div className="flex flex-wrap gap-2">
+      {sources.slice(0, 4).map((source, index) => (
+        <span
+          key={`${organism.id}-${source.publisher || source.title}-${index}`}
+          className="inline-flex items-center rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-black text-stone-700"
+          title={`${source.title || source.publisher} / ${(source.usedFor || []).join(", ")}`}
+        >
+          {source.publisher || source.title}
+        </span>
+      ))}
+    </div>
   );
 }
 
 function OrganismCard({ organism }) {
   const meta = groupMeta[organism.group] || groupMeta.その他;
-  const areas = organism.exhibitArea.map((area) => areaLabel(area.name)).join(" / ");
   const ecology = organism.ecology || {};
-  const sources = organism.primarySources || [
-    {
-      title: "公式ページ",
-      url: organism.officialUrl,
-      publisher: sourceName,
-      usedFor: ["ecology"],
-    },
-  ];
+  const illustration = organism.illustration || {};
 
   return (
-    <article className={`rounded-lg border bg-[#fffdf7] p-4 shadow-[0_10px_26px_rgba(37,32,25,0.08)] ${meta.line}`}>
-      <div className="flex gap-4">
-        <GroupMark group={organism.group} />
-        <div className="min-w-0 flex-1">
+    <article
+      className={`overflow-hidden rounded-lg border bg-[#fffdf7] shadow-[0_12px_30px_rgba(37,32,25,0.08)] ${meta.line}`}
+    >
+      <div className="grid gap-0 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <div className="relative border-b border-stone-200 bg-[#e9e2d1] lg:border-b-0 lg:border-r">
+          <div className="aspect-[4/3] w-full overflow-hidden bg-stone-100">
+            <img
+              src={illustration.src}
+              alt={illustration.alt || `${organism.japaneseName}のリアルな生物イラスト`}
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="absolute left-3 top-3 flex items-center gap-2">
+            <GroupMark group={organism.group} />
+            <span className={`rounded-full px-2.5 py-1 text-xs font-black ${meta.wash}`}>
+              {organism.group}
+            </span>
+          </div>
+        </div>
+
+        <div className="min-w-0 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-full px-2.5 py-1 text-xs font-black ${meta.wash}`}>
-                  {organism.group}
-                </span>
                 <span className="rounded-full bg-white px-2.5 py-1 text-xs font-black text-stone-600">
-                  {organism.kingdom || "Animalia"}
+                  {kingdomLabel(organism.kingdom)}
                 </span>
                 <StatusBadge redList={organism.redList} />
               </div>
@@ -290,18 +304,9 @@ function OrganismCard({ organism }) {
                 {organism.scientificName}
               </p>
             </div>
-            <a
-              href={organism.officialUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-stone-900 px-3 text-xs font-black text-white transition hover:bg-stone-700"
-            >
-              公式ページ
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
           </div>
 
-          <div className="mt-3 rounded-md bg-[#f4f0e6] px-3 py-3">
+          <div className="mt-3 border-l-4 border-[#8da483] bg-[#f4f0e6] px-3 py-3">
             <p className="text-xs font-black text-stone-500">生態メモ</p>
             <p className="mt-1 text-sm leading-7 text-stone-700">{organism.summary}</p>
           </div>
@@ -310,46 +315,29 @@ function OrganismCard({ organism }) {
             <Field icon={BookOpen} label="分類">
               {organism.classification}
             </Field>
-            <Field icon={MapPinned} label="展示エリア">
-              {areas}
-            </Field>
             <Field icon={Globe2} label="分布">
               {ecology.distribution || organism.distribution}
             </Field>
-            <Field icon={Sprout} label="すみか">
+            <Field icon={Sprout} label="すみか・生育環境">
               {ecology.habitat || organism.habitat}
             </Field>
-            <Field icon={Utensils} label="食べ物">
+            <Field icon={Utensils} label="栄養・食性">
               {ecology.food || organism.food}
             </Field>
             <Field icon={Ruler} label="大きさ">
               {ecology.size || organism.size}
             </Field>
-            <Field icon={Microscope} label="行動・生活史" wide>
+            <Field icon={Dna} label="行動・生活史">
               {[ecology.behavior, ecology.lifeHistory].filter(Boolean).join("\n")}
             </Field>
-            <Field icon={ShieldAlert} label="レッドリスト" wide>
-              {[organism.redList.text, ecology.conservation].filter(Boolean).join("\n")}
+            <Field icon={ShieldAlert} label="保全メモ" wide>
+              {[organism.redList?.text, ecology.conservation].filter(Boolean).join("\n")}
             </Field>
           </div>
 
           <div className="mt-4 border-t border-stone-200 pt-3">
-            <p className="text-xs font-black text-stone-500">一次資料</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {sources.slice(0, 3).map((source) => (
-                <a
-                  key={`${organism.id}-${source.url}`}
-                  href={source.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-black text-stone-700 transition hover:bg-stone-100"
-                  title={`${source.publisher || "source"} / ${(source.usedFor || []).join(", ")}`}
-                >
-                  {source.publisher || source.title}
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
+            <p className="mb-2 text-xs font-black text-stone-500">確認に使う資料</p>
+            <SourceChips organism={organism} />
           </div>
         </div>
       </div>
@@ -385,7 +373,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState(ALL);
   const [status, setStatus] = useState(ALL);
-  const [area, setArea] = useState(ALL);
+  const [kingdom, setKingdom] = useState(ALL);
 
   const groups = useMemo(() => {
     const present = new Set(organisms.map((organism) => organism.group));
@@ -397,10 +385,10 @@ export default function App() {
     return [ALL, ...statusOrder.filter((item) => present.has(item))];
   }, []);
 
-  const areas = useMemo(() => {
-    const values = unique(
-      organisms.flatMap((organism) => organism.exhibitArea.map((item) => item.name))
-    ).sort((a, b) => areaLabel(a).localeCompare(areaLabel(b), "ja"));
+  const kingdoms = useMemo(() => {
+    const values = unique(organisms.map((organism) => organism.kingdom)).sort((a, b) =>
+      kingdomLabel(a).localeCompare(kingdomLabel(b), "ja")
+    );
     return [ALL, ...values];
   }, []);
 
@@ -420,23 +408,22 @@ export default function App() {
       .filter((organism) => {
         const groupMatch = group === ALL || organism.group === group;
         const statusMatch = status === ALL || organism.redList?.code === status;
-        const areaMatch =
-          area === ALL || organism.exhibitArea.some((item) => item.name === area);
+        const kingdomMatch = kingdom === ALL || organism.kingdom === kingdom;
 
-        return groupMatch && statusMatch && areaMatch && matchesSearch(organism, normalizedQuery);
+        return groupMatch && statusMatch && kingdomMatch && matchesSearch(organism, normalizedQuery);
       })
       .sort((a, b) => {
         const groupDiff = groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group);
         return groupDiff || a.japaneseName.localeCompare(b.japaneseName, "ja");
       });
-  }, [area, group, query, status]);
+  }, [group, kingdom, query, status]);
 
   const threatenedCount = useMemo(
     () => organisms.filter((organism) => ["CR", "EN", "VU"].includes(organism.redList?.code)).length,
     []
   );
 
-  const hasFilters = query || group !== ALL || status !== ALL || area !== ALL;
+  const hasFilters = query || group !== ALL || status !== ALL || kingdom !== ALL;
 
   return (
     <main className="min-h-screen bg-[#f1eee4] px-4 py-6 text-stone-950 sm:px-6 lg:px-8">
@@ -449,13 +436,16 @@ export default function App() {
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                   Ecology Design Atlas
                 </span>
-                <SourceBadge />
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#99b690] bg-white px-3 py-1.5 text-xs font-black text-[#2f5f46]">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  AI生成リアルイラスト掲載
+                </span>
               </div>
               <h1 className="mt-3 text-3xl font-black tracking-normal text-stone-950 sm:text-4xl">
                 {APP_NAME}
               </h1>
               <p className="mt-2 max-w-3xl text-sm leading-7 text-stone-700">
-                生態、すみか、食べ物、保全状況を一次資料ベースで見比べる図鑑です。現在の収録データは上野動物園公式掲載種を初期データとして残し、毎日1種ずつ全生物へ拡張できる目録構造にしています。
+                動物を中心に、植物・菌類・微生物まで広げられる生態図鑑です。資料は公的・学術データベースと原典資料を優先し、外部サイトへ飛ばさずに探せる目録として整理しています。
               </p>
             </div>
 
@@ -469,7 +459,7 @@ export default function App() {
                 <p className="mt-1 text-2xl font-black">{filteredOrganisms.length}</p>
               </div>
               <div className="rounded-md bg-[#f0dfbd] px-3 py-3">
-                <p className="text-xs font-black text-stone-600">危惧</p>
+                <p className="text-xs font-black text-stone-600">危機</p>
                 <p className="mt-1 text-2xl font-black">{threatenedCount}</p>
               </div>
             </div>
@@ -479,7 +469,7 @@ export default function App() {
         <GroupOverview counts={groupCounts} />
 
         <section className="sticky top-0 z-10 mb-5 rounded-lg border border-stone-300 bg-white/95 p-4 shadow-sm backdrop-blur">
-          <div className="grid gap-3 lg:grid-cols-[minmax(280px,1fr)_180px_180px_minmax(220px,260px)_auto]">
+          <div className="grid gap-3 lg:grid-cols-[minmax(280px,1fr)_180px_180px_180px_auto]">
             <label className="flex h-11 min-w-0 items-center gap-2 rounded-md border border-stone-300 bg-white px-3 transition focus-within:border-[#2f5f46] focus-within:ring-2 focus-within:ring-[#bfd4c0]">
               <Search className="h-4 w-4 shrink-0 text-stone-500" aria-hidden="true" />
               <input
@@ -491,7 +481,7 @@ export default function App() {
             </label>
 
             <label className="min-w-0">
-              <span className="sr-only">分類</span>
+              <span className="sr-only">分類群</span>
               <select
                 value={group}
                 onChange={(event) => setGroup(event.target.value)}
@@ -499,7 +489,7 @@ export default function App() {
               >
                 {groups.map((item) => (
                   <option key={item} value={item}>
-                    分類: {item}
+                    分類群: {item}
                   </option>
                 ))}
               </select>
@@ -514,22 +504,22 @@ export default function App() {
               >
                 {statuses.map((item) => (
                   <option key={item} value={item}>
-                    状況: {item}
+                    保全: {item}
                   </option>
                 ))}
               </select>
             </label>
 
             <label className="min-w-0">
-              <span className="sr-only">展示エリア</span>
+              <span className="sr-only">界</span>
               <select
-                value={area}
-                onChange={(event) => setArea(event.target.value)}
-                className={selectClass(area)}
+                value={kingdom}
+                onChange={(event) => setKingdom(event.target.value)}
+                className={selectClass(kingdom)}
               >
-                {areas.map((item) => (
+                {kingdoms.map((item) => (
                   <option key={item} value={item}>
-                    エリア: {item === ALL ? item : areaLabel(item)}
+                    界: {item === ALL ? item : kingdomLabel(item)}
                   </option>
                 ))}
               </select>
@@ -542,7 +532,7 @@ export default function App() {
                 setQuery("");
                 setGroup(ALL);
                 setStatus(ALL);
-                setArea(ALL);
+                setKingdom(ALL);
               }}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-stone-900 px-3 text-xs font-black text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500"
             >
@@ -552,10 +542,9 @@ export default function App() {
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold text-stone-600">
-            <span>一次資料のみを出典に使用</span>
-            <span>{sourcePolicy || "各カードに一次資料を記録"}</span>
-            <span>取得日: {generatedAt}</span>
-            <span>公式写真は使用せず分類アイコンで表示</span>
+            <span>{sourcePolicy}</span>
+            <span>更新日: {generatedAt}</span>
+            <span>公式写真は使用せず、各カードに保存済みAI生成イラストを表示</span>
           </div>
         </section>
 
@@ -569,7 +558,7 @@ export default function App() {
           <section className="rounded-lg border border-stone-300 bg-white p-8 text-center shadow-sm">
             <Search className="mx-auto h-8 w-8 text-stone-400" aria-hidden="true" />
             <p className="mt-3 font-bold text-stone-700">
-              条件に合う生き物が見つかりません。
+              条件に合う生物が見つかりません。
             </p>
           </section>
         )}

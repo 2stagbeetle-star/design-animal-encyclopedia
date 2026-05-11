@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 576" role="img" aria-label="デマレルーセットオオコウモリ（Leschenault's Rousette）のリアルな生物イラスト">
+  
+    <defs>
+      <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fffdf6"/>
+        <stop offset="1" stop-color="#eadfce"/>
+      </linearGradient>
+      <radialGradient id="body" cx="42%" cy="35%" r="70%">
+        <stop offset="0" stop-color="#d7bc9d"/>
+        <stop offset="0.62" stop-color="#947455"/>
+        <stop offset="1" stop-color="#644b37"/>
+      </radialGradient>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#33291f" flood-opacity="0.18"/>
+      </filter>
+      <filter id="grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="8"/>
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncA type="table" tableValues="0 0.11"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  <rect width="768" height="576" fill="url(#paper)"/>
+  <ellipse cx="384" cy="518" rx="270" ry="34" fill="#8a7b66" opacity="0.16"/>
+  <g>
+    <ellipse cx="362" cy="332" rx="190" ry="86" fill="url(#body)" filter="url(#soft)"/>
+    <circle cx="198" cy="282" r="68" fill="url(#body)"/>
+    <ellipse cx="154" cy="225" rx="20" ry="42" fill="url(#body)" transform="rotate(-26 154 225)"/>
+    <ellipse cx="210" cy="218" rx="18" ry="38" fill="url(#body)" transform="rotate(20 210 218)"/>
+    <path d="M518 307 C610 292 270 224 710 258" fill="none" stroke="url(#body)" stroke-width="34" stroke-linecap="round"/>
+    <path d="M260 392 L230 502 M344 404 L322 510 M450 398 L470 510" stroke="#3b2d24" stroke-width="28" stroke-linecap="round"/>
+    <circle cx="174" cy="270" r="8" fill="#211b17"/>
+    <path d="M170 304 C198 320 236 315 258 296" fill="none" stroke="#3b2d24" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <rect width="768" height="576" filter="url(#grain)" opacity="0.28"/>
+</svg>

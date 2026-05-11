@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "start": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "node scripts/validate-organisms.mjs && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "render:infographic": "node scripts/render-infographic.mjs",
-    "add:daily": "node scripts/add-daily-organism.mjs",
-    "normalize:data": "node scripts/add-daily-organism.mjs --normalize-only"
+    "add:daily": "node scripts/add-daily-organism.mjs --count 10",
+    "generate:illustrations": "node scripts/generate-illustrations.mjs",
+    "normalize:data": "node scripts/add-daily-organism.mjs --normalize-only",
+    "validate:data": "node scripts/validate-organisms.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^5.0.4",
